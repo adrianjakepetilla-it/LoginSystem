@@ -1,0 +1,487 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Attendance Records | Clinic Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .records-container {
+        max-width: 1250px;
+        margin: 35px auto;
+        padding: 0 20px;
+    }
+
+    .records-card {
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 6px 24px rgba(22, 50, 79, 0.07);
+    }
+
+    .records-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .records-header h2 {
+        color: #16324F;
+        font-size: 24px;
+        margin: 0 0 7px;
+    }
+
+    .records-header p {
+        color: #718096;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 11px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .back-btn {
+        background: #edf1f5;
+        color: #40546a;
+    }
+
+    .back-btn:hover {
+        background: #dce4ec;
+    }
+
+    /* UPLOAD INFORMATION */
+
+    .info {
+        background: #f4f8fc;
+        border: 1px solid #e1eaf3;
+        border-radius: 11px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .info-heading {
+        color: #16324F;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 17px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .info-item {
+        min-width: 0;
+    }
+
+    .info-label {
+        display: block;
+        color: #8291a3;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+
+    .info-value {
+        display: block;
+        color: #34465a;
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    /* EXPORT BUTTONS */
+
+    .export-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .export-section h3 {
+        color: #16324F;
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .export-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .excel-btn {
+        background: #e8f7ef;
+        color: #167344;
+    }
+
+    .excel-btn:hover {
+        background: #d2efdf;
+    }
+
+    .csv-btn {
+        background: #eaf3fb;
+        color: #2878B5;
+    }
+
+    .csv-btn:hover {
+        background: #d7eafb;
+    }
+
+    /* ATTENDANCE TABLE */
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+    }
+
+    .records-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+    .records-table thead {
+        background: #16324F;
+    }
+
+    .records-table th {
+        color: #ffffff;
+        padding: 16px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+    }
+
+    .records-table td {
+        padding: 15px 16px;
+        color: #34465a;
+        font-size: 13px;
+        border-bottom: 1px solid #edf1f5;
+        white-space: nowrap;
+    }
+
+    .records-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .records-table tbody tr:hover {
+        background: #eef6fd;
+    }
+
+    .emp-id {
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .employee-name {
+        color: #16324F;
+        font-weight: 600;
+    }
+
+    .complete,
+    .warning {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .complete {
+        background: #e8f7ef;
+        color: #167344;
+    }
+
+    .warning {
+        background: #fff1e8;
+        color: #c05621;
+    }
+
+    .empty {
+        text-align: center !important;
+        padding: 35px !important;
+        color: #8795a5 !important;
+    }
+
+    /* DJANGO MESSAGES */
+
+    .messages {
+        margin-bottom: 18px;
+    }
+
+    .message {
+        padding: 13px 15px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    .message.error {
+        background: #fff0f0;
+        color: #b42318;
+        border: 1px solid #f5cccc;
+    }
+
+    .message.success {
+        background: #e8f7ef;
+        color: #167344;
+        border: 1px solid #c5ead5;
+    }
+
+    .message.warning {
+        background: #fff8e6;
+        color: #946200;
+        border: 1px solid #f3dfaa;
+    }
+
+    @media (max-width: 650px) {
+        .records-container {
+            padding: 0 12px;
+            margin: 20px auto;
+        }
+
+        .records-card {
+            padding: 20px 14px;
+        }
+
+        .records-header h2 {
+            font-size: 21px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .export-section {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .export-buttons {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .export-buttons .btn {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="records-container">
+
+    <section class="records-card">
+
+        <!-- PAGE HEADER -->
+
+        <div class="records-header">
+
+            <div>
+                <h2>Attendance Records</h2>
+                <p>View detailed employee attendance information.</p>
+            </div>
+
+            <a href="{% url 'attendance_history' %}"
+               class="btn back-btn">
+                ← Back to History
+            </a>
+
+        </div>
+
+        <!-- DJANGO MESSAGES -->
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- UPLOAD INFORMATION -->
+
+        <div class="info">
+
+            <h3 class="info-heading">Upload Information</h3>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <span class="info-label">Uploaded File</span>
+                    <span class="info-value">
+                        {{ upload.file_name }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Attendance Date Range</span>
+                    <span class="info-value">
+                        {% if upload.from_date and upload.to_date %}
+                            {{ upload.from_date|date:"M d, Y" }}
+                            - 
+                            {{ upload.to_date|date:"M d, Y" }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Upload Date</span>
+                    <span class="info-value">
+                        {{ upload.uploaded_at|date:"M d, Y - h:i A" }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Total Records</span>
+                    <span class="info-value">
+                        {{ upload.total_records }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- EXPORT SECTION -->
+
+        <div class="export-section">
+
+            <h3>Employee Attendance List</h3>
+
+            <div class="export-buttons">
+
+                <a href="{% url 'attendance_history_export_excel' upload.id %}"
+                   class="btn excel-btn">
+                    Export to Excel
+                </a>
+
+                <a href="{% url 'attendance_history_export_csv' upload.id %}"
+                   class="btn csv-btn">
+                    Export to CSV
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- ATTENDANCE TABLE -->
+
+        <div class="table-wrapper">
+
+            <table class="records-table">
+
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Employee Name</th>
+                        <th>Date</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in attendance_records %}
+
+                    <tr>
+
+                        <td class="emp-id">
+                            {{ record.emp_id }}
+                        </td>
+
+                        <td class="employee-name">
+                            {{ record.name }}
+                        </td>
+
+                        <td>
+                            {{ record.attendance_date|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+                            {% if record.time_in %}
+                                {{ record.time_in|date:"h:i A" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if record.time_out %}
+                                {{ record.time_out|date:"h:i A" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if record.status == "Complete" %}
+                                <span class="complete">
+                                    {{ record.status }}
+                                </span>
+                            {% else %}
+                                <span class="warning">
+                                    {{ record.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No attendance records found for this upload.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

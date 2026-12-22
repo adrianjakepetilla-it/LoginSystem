@@ -1,0 +1,250 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clinic Management | Register</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/clinic.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+
+            background:
+                linear-gradient(
+                    rgba(10, 35, 60, 0.78),
+                    rgba(10, 35, 60, 0.88)
+                ),
+                url("{% static 'accounts/images/clinic-background.webp' %}");
+
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .auth-card {
+            width: 100%;
+            padding: 35px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: #2878B5;
+            color: white;
+            font-size: 42px;
+            font-weight: bold;
+        }
+
+        h1 {
+            margin: 0;
+            color: #16324F;
+            font-size: 27px;
+            text-align: center;
+        }
+
+        .subtitle {
+            margin: 10px 0 25px;
+            color: #718096;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .message {
+            padding: 12px 14px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            background: #e7f7ef;
+            color: #167347;
+        }
+
+        .message.error {
+            background: #fdecec;
+            color: #b42318;
+        }
+
+        .message.warning {
+            background: #fff5df;
+            color: #946200;
+        }
+
+        form p {
+            margin: 0 0 17px;
+            color: #263445;
+            font-size: 14px;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 7px;
+            color: #263445;
+            font-weight: 600;
+        }
+
+        form input,
+        form select,
+        form textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d5deea;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            background: #ffffff;
+            transition: 0.2s;
+        }
+
+        form input:focus,
+        form select:focus,
+        form textarea:focus {
+            border-color: #2878B5;
+            box-shadow: 0 0 0 3px rgba(40, 120, 181, 0.12);
+        }
+
+        form ul.errorlist {
+            padding: 0;
+            margin: 5px 0;
+            color: #dc3545;
+            font-size: 12px;
+            list-style: none;
+        }
+
+        form .helptext {
+            display: block;
+            margin-top: 6px;
+            color: #718096;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        form button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 8px;
+            background: #2878B5;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        form button:hover {
+            background: #16324F;
+            transform: translateY(-1px);
+        }
+
+        .auth-link {
+            margin-top: 22px;
+            color: #718096;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .auth-link a {
+            color: #2878B5;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 22px;
+            color: #aab8c7;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="auth-card">
+
+        <div class="logo">+</div>
+
+        <h1>Create Account</h1>
+
+        <p class="subtitle">
+            Register your clinic user account.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">
+                Create Account
+            </button>
+        </form>
+
+        <div class="auth-link">
+            Already have an account?
+            <a href="{% url 'login' %}">Login here</a>
+        </div>
+
+        <div class="footer">
+            © 2026 Clinic Management System
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

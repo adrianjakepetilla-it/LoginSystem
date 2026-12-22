@@ -1,0 +1,69 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Clinic Management{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/clinic.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+
+        <div class="navbar-brand">
+            + Clinic Management
+        </div>
+
+        <div class="nav-links">
+
+            <!-- HOME -->
+            <a href="{% url 'dashboard' %}"
+               class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                Home
+            </a>
+
+            <!-- USER LIST -->
+            <a href="{% url 'user_list' %}"
+               class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+                User List
+            </a>
+
+            <!-- ATTENDANCE UPLOAD -->
+            <a href="{% url 'attendance_upload' %}"
+               class="{% if request.resolver_match.url_name == 'attendance_upload' or request.resolver_match.url_name == 'attendance_history' or request.resolver_match.url_name == 'attendance_history_detail' %}active{% endif %}">
+                Attendance Upload
+            </a>
+
+            <!-- LOGOUT -->
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="nav-logout">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </nav>
+
+    <!-- PAGE CONTENT -->
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

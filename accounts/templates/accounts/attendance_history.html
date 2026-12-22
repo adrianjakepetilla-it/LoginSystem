@@ -1,0 +1,504 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Attendance History | Clinic Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .history-container {
+        width: 100%;
+        max-width: 1250px;
+        margin: 35px auto;
+        padding: 30px;
+        background: #ffffff;
+        border: 1px solid #e8edf3;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(22, 50, 79, 0.05);
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    .header-title h2 {
+        color: #16324f;
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0 0 7px;
+    }
+
+    .header-title p {
+        color: #8492a6;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 17px;
+        background: #16324f;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.2s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn:hover {
+        background: #24547d;
+        transform: translateY(-1px);
+    }
+
+    .archive-view-btn {
+        background: #eaf2fb;
+        color: #2878b5;
+        border: 1px solid #d5e5f5;
+    }
+
+    .archive-view-btn:hover {
+        background: #2878b5;
+        color: white;
+    }
+
+    .history-summary {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: #f5f8fc;
+        border: 1px solid #e8edf3;
+        border-radius: 10px;
+        padding: 17px 20px;
+        margin-bottom: 25px;
+    }
+
+    .summary-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e3eef9;
+        color: #2878b5;
+        border-radius: 10px;
+        font-size: 22px;
+    }
+
+    .summary-info span {
+        display: block;
+        color: #8492a6;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .summary-info strong {
+        color: #16324f;
+        font-size: 19px;
+    }
+
+    .table-heading {
+        color: #263445;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e8edf3;
+        border-radius: 10px;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .history-table th {
+        background: #f5f8fc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px;
+        text-align: left;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .history-table td {
+        padding: 17px 16px;
+        color: #425268;
+        font-size: 13px;
+        border-bottom: 1px solid #edf1f5;
+        vertical-align: middle;
+    }
+
+    .history-table tbody tr:hover {
+        background: #f8fafd;
+    }
+
+    .history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .file-name {
+        color: #16324f;
+        font-weight: 600;
+    }
+
+    .date-range {
+        color: #2878b5 !important;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .record-count {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #eaf2fb;
+        color: #2878b5;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .action-buttons form {
+        margin: 0;
+    }
+
+    .view-btn,
+    .archive-btn,
+    .restore-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .view-btn {
+        background: #e8f4ee;
+        color: #168653;
+        border: 1px solid #d2ebdc;
+    }
+
+    .view-btn:hover {
+        background: #168653;
+        color: white;
+    }
+
+    .archive-btn {
+        background: #fff0f0;
+        color: #d64545;
+        border: 1px solid #f5d5d5;
+    }
+
+    .archive-btn:hover {
+        background: #d64545;
+        color: white;
+    }
+
+    .restore-btn {
+        background: #eaf2fb;
+        color: #2878b5;
+        border: 1px solid #d5e5f5;
+    }
+
+    .restore-btn:hover {
+        background: #2878b5;
+        color: white;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 45px 20px !important;
+        color: #8492a6 !important;
+    }
+
+    .empty-icon {
+        display: block;
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .messages {
+        margin-bottom: 20px;
+    }
+
+    .message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .message.success {
+        background: #e8f6ee;
+        color: #167447;
+        border: 1px solid #ccebd9;
+    }
+
+    .message.error {
+        background: #fff0f0;
+        color: #b42332;
+        border: 1px solid #f4d1d5;
+    }
+
+    @media (max-width: 768px) {
+        .history-container {
+            padding: 20px 15px;
+            margin: 20px auto;
+        }
+
+        .history-header {
+            align-items: flex-start;
+        }
+
+        .header-title h2 {
+            font-size: 21px;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .history-summary {
+            padding: 14px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .action-buttons form,
+        .view-btn,
+        .archive-btn,
+        .restore-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="history-container">
+
+    <div class="history-header">
+
+        <div class="header-title">
+            {% if show_archived %}
+                <h2>Archived Attendance</h2>
+                <p>View and restore previously archived attendance uploads.</p>
+            {% else %}
+                <h2>Attendance History</h2>
+                <p>View and manage your previously uploaded attendance records.</p>
+            {% endif %}
+        </div>
+
+        <div class="header-actions">
+
+            {% if show_archived %}
+                <a href="{% url 'attendance_history' %}" class="btn archive-view-btn">
+                    ← Active History
+                </a>
+            {% else %}
+                <a href="{% url 'attendance_history' %}?show=archived"
+                   class="btn archive-view-btn">
+                    Archived Files
+                </a>
+            {% endif %}
+
+            <a href="{% url 'attendance_upload' %}" class="btn">
+                ← Back to Upload
+            </a>
+
+        </div>
+
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="history-summary">
+
+        <div class="summary-icon">▤</div>
+
+        <div class="summary-info">
+            <span>
+                {% if show_archived %}
+                    Archived Attendance Uploads
+                {% else %}
+                    Active Attendance Uploads
+                {% endif %}
+            </span>
+
+            <strong>
+                {{ uploads|length }} Upload{{ uploads|length|pluralize }}
+            </strong>
+        </div>
+
+    </div>
+
+    <div class="table-heading">
+        {% if show_archived %}
+            Archived Files
+        {% else %}
+            Uploaded Files
+        {% endif %}
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Attendance Date Range</th>
+                    <th>Upload Date</th>
+                    <th>Total Records</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for upload in uploads %}
+
+                <tr>
+
+                    <td class="file-name">
+                        {{ upload.file_name }}
+                    </td>
+
+                    <td class="date-range">
+                        {% if upload.from_date and upload.to_date %}
+                            {{ upload.from_date|date:"M d, Y" }} -
+                            {{ upload.to_date|date:"M d, Y" }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ upload.uploaded_at|date:"M d, Y - h:i A" }}
+                    </td>
+
+                    <td>
+                        <span class="record-count">
+                            {{ upload.total_records }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            <a href="{% url 'attendance_history_detail' upload.id %}"
+                               class="view-btn">
+                                View Records
+                            </a>
+
+                            {% if show_archived %}
+
+                                <form method="POST"
+                                      action="{% url 'restore_attendance_upload' upload.id %}"
+                                      onsubmit="return confirm('Are you sure you want to restore this attendance upload?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="restore-btn">
+                                        Restore
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <form method="POST"
+                                      action="{% url 'delete_attendance_upload' upload.id %}"
+                                      onsubmit="return confirm('Are you sure you want to archive this attendance upload?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="archive-btn">
+                                        Archive
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        <span class="empty-icon">▤</span>
+
+                        {% if show_archived %}
+                            <strong>No archived attendance uploads found.</strong>
+                            <br>
+                            <span>Archived files will appear here.</span>
+                        {% else %}
+                            <strong>No attendance uploads found.</strong>
+                            <br>
+                            <span>Uploaded attendance files will appear here.</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

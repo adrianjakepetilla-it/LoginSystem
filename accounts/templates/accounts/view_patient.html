@@ -1,0 +1,325 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Patient Details | Clinic Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 1050px;
+        width: 100%;
+        margin: 35px auto;
+        padding: 0 25px 30px;
+    }
+
+    .profile-card {
+        background: #ffffff;
+        border: 1px solid #e8edf3;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(22, 50, 79, 0.05);
+    }
+
+    /* PROFILE HEADER */
+    .profile-header {
+        background: linear-gradient(120deg, #16324f, #2878b5);
+        padding: 30px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .profile-avatar {
+        width: 65px;
+        height: 65px;
+        min-width: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.17);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .profile-header h1 {
+        margin: 0 0 7px;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .profile-header p {
+        margin: 0;
+        color: #dceaf7;
+        font-size: 13px;
+    }
+
+    .profile-id {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 5px 10px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* PROFILE BODY */
+    .profile-body {
+        padding: 30px;
+    }
+
+    .section-title {
+        color: #16324f;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 20px;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .detail-item {
+        padding: 17px;
+        background: #f7f9fc;
+        border: 1px solid #edf1f5;
+        border-radius: 9px;
+    }
+
+    .detail-label {
+        display: block;
+        color: #8492a6;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 9px;
+    }
+
+    .detail-value {
+        display: block;
+        color: #263445;
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .gender-badge {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .gender-male {
+        background: #e8f1fb;
+        color: #2878b5;
+    }
+
+    .gender-female {
+        background: #f5edfc;
+        color: #8055b5;
+    }
+
+    .gender-other {
+        background: #edf1f5;
+        color: #64748b;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* FOOTER */
+    .profile-footer {
+        padding: 20px 30px;
+        border-top: 1px solid #edf1f5;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        background: #16324f;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .back-button:hover {
+        background: #2878b5;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 600px) {
+        .profile-container {
+            padding: 0 15px 25px;
+            margin: 20px auto;
+        }
+
+        .profile-header {
+            padding: 22px 18px;
+            gap: 14px;
+        }
+
+        .profile-header h1 {
+            font-size: 20px;
+        }
+
+        .profile-avatar {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            font-size: 22px;
+        }
+
+        .profile-body {
+            padding: 22px 17px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .full-width {
+            grid-column: auto;
+        }
+
+        .profile-footer {
+            padding: 17px;
+        }
+
+        .back-button {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="profile-container">
+
+    <div class="profile-card">
+
+        <!-- PROFILE HEADER -->
+        <div class="profile-header">
+
+            <div class="profile-avatar">
+                {{ patient.first_name|first|upper }}
+            </div>
+
+            <div>
+                <h1>
+                    {{ patient.first_name }} {{ patient.last_name }}
+                </h1>
+
+                <p>Patient Profile Information</p>
+
+                <span class="profile-id">
+                    Patient ID: #{{ patient.id }}
+                </span>
+            </div>
+
+        </div>
+
+        <!-- PROFILE DETAILS -->
+        <div class="profile-body">
+
+            <h2 class="section-title">
+                Personal Information
+            </h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">First Name</span>
+                    <span class="detail-value">
+                        {{ patient.first_name }}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Last Name</span>
+                    <span class="detail-value">
+                        {{ patient.last_name }}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Age</span>
+                    <span class="detail-value">
+                        {{ patient.age }} years old
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Gender</span>
+                    <span class="detail-value">
+
+                        {% if patient.gender|lower == "male" %}
+                            <span class="gender-badge gender-male">Male</span>
+                        {% elif patient.gender|lower == "female" %}
+                            <span class="gender-badge gender-female">Female</span>
+                        {% else %}
+                            <span class="gender-badge gender-other">
+                                {{ patient.gender }}
+                            </span>
+                        {% endif %}
+
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Contact Number</span>
+                    <span class="detail-value">
+                        {{ patient.contact_number }}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Date Registered</span>
+                    <span class="detail-value">
+                        {{ patient.date_registered|date:"F d, Y" }}
+                    </span>
+                </div>
+
+                <div class="detail-item full-width">
+                    <span class="detail-label">Complete Address</span>
+                    <span class="detail-value">
+                        {{ patient.address }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PROFILE FOOTER -->
+        <div class="profile-footer">
+
+            <a href="{% url 'patient_list' %}" class="back-button">
+                ← Back to Patient List
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

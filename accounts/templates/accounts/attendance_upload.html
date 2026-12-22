@@ -1,0 +1,376 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Attendance Upload | Clinic Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-container {
+        max-width: 720px;
+        margin: 35px auto;
+        padding: 0 20px;
+    }
+
+    .attendance-card {
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: 0 6px 24px rgba(22, 50, 79, 0.07);
+    }
+
+    .upload-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        background: #eaf3fb;
+        border-radius: 16px;
+        font-size: 32px;
+    }
+
+    .attendance-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .attendance-header h2 {
+        color: #16324F;
+        font-size: 25px;
+        margin: 0 0 10px;
+    }
+
+    .attendance-header p {
+        color: #718096;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 5px 0;
+    }
+
+    .format-label {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 7px 13px;
+        background: #f1f5f9;
+        color: #526477;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .upload-area {
+        background: #f8fafc;
+        border: 1px solid #e5eaf0;
+        border-radius: 12px;
+        padding: 25px;
+    }
+
+    .section-heading {
+        color: #16324F;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 18px;
+    }
+
+    .date-range {
+        margin-bottom: 25px;
+    }
+
+    .date-inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .date-inputs label,
+    .file-label {
+        display: block;
+        color: #34465a;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .date-inputs input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid #d7e0e9;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #34465a;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .date-inputs input:focus,
+    .attendance-container input[type="file"]:focus {
+        border-color: #2878B5;
+        box-shadow: 0 0 0 3px rgba(40, 120, 181, 0.12);
+    }
+
+    .file-section {
+        margin-bottom: 20px;
+    }
+
+    .attendance-container input[type="file"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px dashed #9fb4c8;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #526477;
+        font-size: 13px;
+    }
+
+    .file-info {
+        color: #8795a5;
+        font-size: 12px;
+        margin-top: 9px;
+    }
+
+    .upload-submit {
+        width: 100%;
+        padding: 14px;
+        background: #2878B5;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 12px;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .upload-submit:hover {
+        background: #16324F;
+        transform: translateY(-1px);
+    }
+
+    .attendance-container .message {
+        padding: 13px 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .attendance-container .success {
+        background: #e8f7ef;
+        color: #167344;
+        border: 1px solid #c5ead5;
+    }
+
+    .attendance-container .error {
+        background: #fff0f0;
+        color: #b42318;
+        border: 1px solid #f5cccc;
+    }
+
+    .attendance-container .warning {
+        background: #fff8e6;
+        color: #946200;
+        border: 1px solid #f3dfaa;
+    }
+
+    .button-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    .history-btn,
+    .back-btn {
+        display: block;
+        text-align: center;
+        padding: 13px 10px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: background 0.2s;
+    }
+
+    .history-btn {
+        background: #e8f7ef;
+        color: #167344;
+    }
+
+    .history-btn:hover {
+        background: #d2efdf;
+    }
+
+    .back-btn {
+        background: #edf1f5;
+        color: #40546a;
+    }
+
+    .back-btn:hover {
+        background: #dce4ec;
+    }
+
+    @media (max-width: 600px) {
+        .attendance-container {
+            padding: 0 12px;
+            margin: 20px auto;
+        }
+
+        .attendance-card {
+            padding: 22px 16px;
+        }
+
+        .attendance-header h2 {
+            font-size: 22px;
+        }
+
+        .date-inputs,
+        .button-group {
+            grid-template-columns: 1fr;
+        }
+
+        .upload-area {
+            padding: 18px 13px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="attendance-container">
+
+    <section class="attendance-card">
+
+        <div class="attendance-header">
+
+            <div class="upload-icon">📋</div>
+
+            <h2>Attendance Organizer</h2>
+
+            <p>
+                Upload your attendance machine file.
+                The system will automatically organize employee IN and OUT records.
+            </p>
+
+            <span class="format-label">
+                Supported formats: CSV and Excel (.xlsx)
+            </span>
+
+        </div>
+
+        <!-- DJANGO MESSAGES -->
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message
+                    {% if message.tags == 'success' %}success
+                    {% elif message.tags == 'warning' %}warning
+                    {% else %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- UPLOAD FORM -->
+
+        <div class="upload-area">
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  action="{% url 'attendance_upload' %}">
+
+                {% csrf_token %}
+
+                <!-- DATE RANGE -->
+
+                <div class="date-range">
+
+                    <h3 class="section-heading">
+                        Attendance Date Duration
+                    </h3>
+
+                    <div class="date-inputs">
+
+                        <div>
+                            <label for="from_date">From Date</label>
+                            <input
+                                type="date"
+                                id="from_date"
+                                name="from_date"
+                                required
+                            >
+                        </div>
+
+                        <div>
+                            <label for="to_date">To Date</label>
+                            <input
+                                type="date"
+                                id="to_date"
+                                name="to_date"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FILE SELECTION -->
+
+                <div class="file-section">
+
+                    <label for="attendance_file" class="file-label">
+                        Select Attendance File
+                    </label>
+
+                    <input
+                        type="file"
+                        id="attendance_file"
+                        name="attendance_file"
+                        accept=".csv,.xlsx"
+                        required
+                    >
+
+                    <div class="file-info">
+                        Please select a valid CSV or XLSX attendance file.
+                    </div>
+
+                </div>
+
+                <!-- SUBMIT BUTTON -->
+
+                <button type="submit" class="upload-submit">
+                    Upload and Organize
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- NAVIGATION BUTTONS -->
+
+        <div class="button-group">
+
+            <a href="{% url 'attendance_history' %}"
+               class="history-btn">
+                📁 View Attendance History
+            </a>
+
+            <a href="{% url 'dashboard' %}"
+               class="back-btn">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

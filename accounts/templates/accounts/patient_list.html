@@ -1,0 +1,590 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Patient Management | Clinic Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .patient-container {
+        max-width: 1250px;
+        width: 100%;
+        margin: 35px auto;
+        padding: 0 25px 30px;
+    }
+
+    .patient-card {
+        background: #ffffff;
+        border: 1px solid #e8edf3;
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(22, 50, 79, 0.05);
+    }
+
+    /* HEADER */
+    .patient-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .patient-heading h1 {
+        color: #16324f;
+        font-size: 25px;
+        margin: 0 0 7px;
+        font-weight: 700;
+    }
+
+    .patient-heading p {
+        color: #8492a6;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .add-patient-btn,
+    .archive-view-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 17px;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .add-patient-btn {
+        background: #16324f;
+    }
+
+    .add-patient-btn:hover {
+        background: #2878b5;
+        transform: translateY(-2px);
+    }
+
+    .archive-view-btn {
+        background: #64748b;
+    }
+
+    .archive-view-btn:hover {
+        background: #475569;
+    }
+
+    /* SEARCH */
+    .search-section {
+        background: #f7f9fc;
+        border: 1px solid #e8edf3;
+        padding: 17px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .search-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 200px;
+        padding: 11px 14px;
+        border: 1px solid #dce3ec;
+        border-radius: 7px;
+        outline: none;
+        background: white;
+        color: #263445;
+        font-size: 13px;
+        transition: 0.2s ease;
+    }
+
+    .search-input:focus {
+        border-color: #2878b5;
+        box-shadow: 0 0 0 3px rgba(40, 120, 181, 0.1);
+    }
+
+    .search-btn,
+    .clear-btn {
+        padding: 11px 18px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .search-btn {
+        border: none;
+        background: #2878b5;
+        color: white;
+    }
+
+    .search-btn:hover {
+        background: #1d6194;
+    }
+
+    .clear-btn {
+        background: white;
+        border: 1px solid #dce3ec;
+        color: #64748b;
+    }
+
+    .clear-btn:hover {
+        background: #edf2f7;
+    }
+
+    /* TABLE */
+    .table-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #263445;
+        margin-bottom: 15px;
+    }
+
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e8edf3;
+        border-radius: 10px;
+    }
+
+    .patient-table {
+        width: 100%;
+        min-width: 1000px;
+        border-collapse: collapse;
+    }
+
+    .patient-table th {
+        padding: 16px;
+        background: #f5f8fc;
+        color: #64748b;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .patient-table td {
+        padding: 16px;
+        color: #425268;
+        font-size: 13px;
+        border-bottom: 1px solid #edf1f5;
+        vertical-align: middle;
+    }
+
+    .patient-table tbody tr:hover {
+        background: #f8fafd;
+    }
+
+    .patient-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .patient-id {
+        color: #8492a6;
+        font-weight: 600;
+    }
+
+    .patient-name {
+        color: #16324f !important;
+        font-weight: 600;
+    }
+
+    .gender-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .gender-male {
+        background: #e8f1fb;
+        color: #2878b5;
+    }
+
+    .gender-female {
+        background: #f5edfc;
+        color: #8055b5;
+    }
+
+    .gender-other {
+        background: #edf1f5;
+        color: #64748b;
+    }
+
+    /* ACTION BUTTONS */
+    .action-form {
+        display: inline-block;
+        margin: 2px;
+    }
+
+    .archive-btn,
+    .restore-btn {
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .archive-btn {
+        background: #fff1e8;
+        color: #c45b19;
+    }
+
+    .archive-btn:hover {
+        background: #ffe1ce;
+    }
+
+    .restore-btn {
+        background: #e8f6ee;
+        color: #167447;
+    }
+
+    .restore-btn:hover {
+        background: #ccebd9;
+    }
+
+    /* MESSAGES */
+    .messages {
+        margin-bottom: 20px;
+    }
+
+    .message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .message.success {
+        background: #e8f6ee;
+        color: #167447;
+        border: 1px solid #ccebd9;
+    }
+
+    .message.error {
+        background: #fff0f0;
+        color: #b42332;
+        border: 1px solid #f4d1d5;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        text-align: center;
+        padding: 45px 20px !important;
+        color: #8492a6 !important;
+    }
+
+    .empty-icon {
+        display: block;
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+        .patient-container {
+            padding: 0 15px 25px;
+            margin: 20px auto;
+        }
+
+        .patient-card {
+            padding: 20px 15px;
+        }
+
+        .patient-heading {
+            align-items: flex-start;
+        }
+
+        .patient-heading h1 {
+            font-size: 21px;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .header-actions a {
+            justify-content: center;
+        }
+
+        .search-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-input {
+            width: 100%;
+        }
+
+        .search-btn,
+        .clear-btn {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="patient-container">
+
+    <div class="patient-card">
+
+        <!-- PAGE HEADER -->
+        <div class="patient-heading">
+
+            <div>
+                <h1>
+                    {% if show_archived %}
+                        Archived Patients
+                    {% else %}
+                        Patient Management
+                    {% endif %}
+                </h1>
+
+                <p>
+                    {% if show_archived %}
+                        View and restore archived patient records.
+                    {% else %}
+                        Manage and organize all registered patient records.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                {% if show_archived %}
+
+                    <a href="{% url 'patient_list' %}"
+                       class="archive-view-btn">
+                        Back to Active Patients
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'patient_list' %}?show=archived"
+                       class="archive-view-btn">
+                        View Archived
+                    </a>
+
+                    <a href="{% url 'add_patient' %}"
+                       class="add-patient-btn">
+                        + Add Patient
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- DJANGO MESSAGES -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- SEARCH SECTION -->
+        <div class="search-section">
+
+            <form method="GET" class="search-form">
+
+                {% if show_archived %}
+                    <input type="hidden" name="show" value="archived">
+                {% endif %}
+
+                <input
+                    type="text"
+                    name="search"
+                    class="search-input"
+                    placeholder="Search patient name or contact..."
+                    value="{{ search_query }}"
+                >
+
+                <button type="submit" class="search-btn">
+                    Search
+                </button>
+
+                {% if show_archived %}
+                    <a href="{% url 'patient_list' %}?show=archived"
+                       class="clear-btn">
+                        Clear
+                    </a>
+                {% else %}
+                    <a href="{% url 'patient_list' %}"
+                       class="clear-btn">
+                        Clear
+                    </a>
+                {% endif %}
+
+            </form>
+
+        </div>
+
+        <!-- PATIENT TABLE -->
+        <div class="table-title">
+            {% if show_archived %}
+                Archived Patient Records
+            {% else %}
+                Registered Patients
+            {% endif %}
+        </div>
+
+        <div class="table-container">
+
+            <table class="patient-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Contact Number</th>
+                        <th>Date Registered</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for patient in patients %}
+
+                    <tr>
+
+                        <td class="patient-id">
+                            #{{ patient.id }}
+                        </td>
+
+                        <td class="patient-name">
+                            {{ patient.first_name }} {{ patient.last_name }}
+                        </td>
+
+                        <td>
+                            {{ patient.age }}
+                        </td>
+
+                        <td>
+                            {% if patient.gender|lower == "male" %}
+                                <span class="gender-badge gender-male">
+                                    Male
+                                </span>
+                            {% elif patient.gender|lower == "female" %}
+                                <span class="gender-badge gender-female">
+                                    Female
+                                </span>
+                            {% else %}
+                                <span class="gender-badge gender-other">
+                                    {{ patient.gender }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ patient.contact_number }}
+                        </td>
+
+                        <td>
+                            {{ patient.date_registered|date:"M d, Y" }}
+                        </td>
+
+                        <td>
+
+                            {% if show_archived %}
+
+                                <form method="POST"
+                                      action="{% url 'restore_patient' patient.id %}"
+                                      class="action-form"
+                                      onsubmit="return confirm('Restore this patient?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="restore-btn">
+                                        Restore
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <form method="POST"
+                                      action="{% url 'archive_patient' patient.id %}"
+                                      class="action-form"
+                                      onsubmit="return confirm('Are you sure you want to archive this patient?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="archive-btn">
+                                        Archive
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <span class="empty-icon">♙</span>
+
+                            <strong>
+                                {% if show_archived %}
+                                    No archived patients found.
+                                {% else %}
+                                    No patient records found.
+                                {% endif %}
+                            </strong>
+
+                            <br>
+
+                            <span>
+                                {% if show_archived %}
+                                    Archived patient records will appear here.
+                                {% else %}
+                                    Registered patients will appear here.
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

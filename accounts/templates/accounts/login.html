@@ -1,0 +1,352 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Clinic Management</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/clinic.css' %}">
+
+    <!-- Google reCAPTCHA -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+
+            background:
+                linear-gradient(
+                    rgba(12, 35, 60, 0.78),
+                    rgba(12, 35, 60, 0.88)
+                ),
+                url("{% static 'accounts/images/clinic-background.webp.jpg' %}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .login-card {
+            display: block !important;
+            width: 100%;
+            background: #ffffff;
+            padding: 40px 35px;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.22);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .logo {
+            width: 68px;
+            height: 68px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #2878B5, #16324F);
+            color: white;
+            font-size: 48px;
+            font-weight: 400;
+            box-shadow: 0 5px 15px rgba(40, 120, 181, 0.25);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #16324F;
+            font-size: 25px;
+            margin: 0 0 10px;
+        }
+
+        .login-header p {
+            color: #8291a3;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* LOGIN FORM */
+        .login-card .login-form {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            width: 100% !important;
+            gap: 0 !important;
+        }
+
+        .login-form .form-group {
+            display: block !important;
+            width: 100% !important;
+            margin: 0 0 20px !important;
+        }
+
+        .form-group label {
+            display: block;
+            color: #34465a;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            display: block;
+            width: 100% !important;
+            padding: 14px;
+            border: 1px solid #dce4ec;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            color: #34465a;
+            background: #f8fafc;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #2878B5;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(40, 120, 181, 0.12);
+        }
+
+        /* CAPTCHA */
+        .login-form .captcha-container {
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            width: 100% !important;
+            margin: 0 0 22px !important;
+            padding: 0 !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        .captcha-container .g-recaptcha {
+            display: block !important;
+            flex: 0 0 auto;
+        }
+
+        /* LOGIN BUTTON */
+        .login-form button {
+            display: block !important;
+            width: 100% !important;
+            min-height: 48px;
+            padding: 14px;
+            margin: 0 !important;
+            border: none;
+            border-radius: 8px;
+            background: #2878B5;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .login-form button:hover {
+            background: #16324F;
+            transform: translateY(-1px);
+        }
+
+        /* REGISTER LINK */
+        .login-card .auth-link {
+            display: block !important;
+            width: 100% !important;
+            text-align: center !important;
+            margin: 25px 0 0 !important;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .auth-link a {
+            color: #2878B5;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* DJANGO MESSAGES */
+        .message {
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #b42318;
+            border: 1px solid #f5cccc;
+        }
+
+        .message.success {
+            background: #e8f7ef;
+            color: #167344;
+            border: 1px solid #c5ead5;
+        }
+
+        .message.warning {
+            background: #fff8e6;
+            color: #946200;
+            border: 1px solid #f3dfaa;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #dce7f1;
+            font-size: 11px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 22px;
+            }
+
+            .login-header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <!-- LOGO -->
+        <div class="logo">+</div>
+
+        <!-- HEADER -->
+        <div class="login-header">
+            <h1>Clinic Management</h1>
+
+            <p>
+                Welcome back! Please log in to access
+                your clinic management dashboard.
+            </p>
+        </div>
+
+        <!-- DJANGO MESSAGES -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- LOGIN FORM -->
+        <form method="POST" class="login-form">
+
+            {% csrf_token %}
+
+            <!-- USERNAME -->
+            <div class="form-group">
+
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+            <!-- GOOGLE reCAPTCHA -->
+            <div class="captcha-container">
+
+                <div
+                    class="g-recaptcha"
+                    data-sitekey="6LcNiUouAAAAAAEbv4IpHz9SZCfwO-KHntp27LZK">
+                </div>
+
+            </div>
+
+            <!-- LOGIN BUTTON -->
+            <button type="submit">
+                Login to Dashboard
+            </button>
+
+        </form>
+
+        <!-- REGISTER LINK -->
+        <div class="auth-link">
+
+            Don't have an account?
+
+            <a href="{% url 'register' %}">
+                Register here
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="login-footer">
+        Clinic Management System | Secure Account Access
+    </div>
+
+</div>
+
+</body>
+</html>

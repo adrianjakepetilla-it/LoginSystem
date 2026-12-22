@@ -1,0 +1,328 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Attendance Preview | Clinic Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .preview-container {
+        max-width: 1250px;
+        margin: 35px auto;
+        padding: 0 20px;
+    }
+
+    .preview-card {
+        background: #ffffff;
+        border: 1px solid #e5eaf0;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 6px 24px rgba(22, 50, 79, 0.07);
+    }
+
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .preview-header h2 {
+        color: #16324F;
+        font-size: 25px;
+        margin: 0 0 8px;
+    }
+
+    .preview-header p {
+        color: #718096;
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .record-count {
+        background: #eaf3fb;
+        color: #2878B5;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+    }
+
+    .preview-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+    }
+
+    .preview-table thead {
+        background: #16324F;
+    }
+
+    .preview-table th {
+        color: #ffffff;
+        padding: 16px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .preview-table td {
+        padding: 16px;
+        color: #34465a;
+        font-size: 13px;
+        border-bottom: 1px solid #edf1f5;
+        white-space: nowrap;
+    }
+
+    .preview-table tbody tr {
+        transition: background 0.2s;
+    }
+
+    .preview-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .preview-table tbody tr:hover {
+        background: #eef6fd;
+    }
+
+    .emp-id {
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .employee-name {
+        color: #16324F;
+        font-weight: 600;
+    }
+
+    .complete {
+        display: inline-block;
+        padding: 6px 11px;
+        background: #e8f7ef;
+        color: #167344;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .warning {
+        display: inline-block;
+        padding: 6px 11px;
+        background: #fff1e8;
+        color: #c05621;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .empty {
+        padding: 35px !important;
+        text-align: center;
+        color: #8795a5 !important;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-excel {
+        background: #e8f7ef;
+        color: #167344;
+    }
+
+    .btn-excel:hover {
+        background: #d2efdf;
+    }
+
+    .btn-csv {
+        background: #eaf3fb;
+        color: #2878B5;
+    }
+
+    .btn-csv:hover {
+        background: #d7eafb;
+    }
+
+    .btn-back {
+        background: #edf1f5;
+        color: #40546a;
+    }
+
+    .btn-back:hover {
+        background: #dce4ec;
+    }
+
+    @media (max-width: 600px) {
+        .preview-container {
+            padding: 0 12px;
+            margin: 20px auto;
+        }
+
+        .preview-card {
+            padding: 20px 14px;
+        }
+
+        .preview-header h2 {
+            font-size: 21px;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="preview-container">
+
+    <section class="preview-card">
+
+        <div class="preview-header">
+
+            <div>
+                <h2>Attendance Records</h2>
+
+                <p>
+                    Review organized employee IN and OUT records
+                    from your uploaded attendance file.
+                </p>
+            </div>
+
+            <div class="record-count">
+                {{ attendance_records|length }} Records
+            </div>
+
+        </div>
+
+        <!-- ATTENDANCE TABLE -->
+
+        <div class="table-wrapper">
+
+            <table class="preview-table">
+
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Employee Name</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in attendance_records %}
+
+                    <tr>
+
+                        <td class="emp-id">
+                            {{ record.emp_id }}
+                        </td>
+
+                        <td class="employee-name">
+                            {{ record.name }}
+                        </td>
+
+                        <td>
+                            {{ record.in|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ record.out|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% if record.status == "Complete" %}
+                                <span class="complete">
+                                    {{ record.status }}
+                                </span>
+                            {% else %}
+                                <span class="warning">
+                                    {{ record.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No attendance records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- EXPORT AND BACK BUTTONS -->
+
+        <div class="button-group">
+
+            <a href="{% url 'attendance_export_excel' %}"
+               class="btn btn-excel">
+                Export to Excel (.xlsx)
+            </a>
+
+            <a href="{% url 'attendance_export_csv' %}"
+               class="btn btn-csv">
+                Export to CSV
+            </a>
+
+            <a href="{% url 'attendance_upload' %}"
+               class="btn btn-back">
+                Upload Another File
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

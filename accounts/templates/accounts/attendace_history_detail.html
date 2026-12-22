@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Records</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin: 0;
+            color: #1e3a5f;
+        }
+
+        .info {
+            background: #f0f5fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #1e3a5f;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f8fc;
+        }
+
+        .complete {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #c47b00;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            background: #1e3a5f;
+        }
+
+        .btn:hover {
+            background: #294f7d;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Attendance Records</h2>
+
+        <a href="{% url 'attendance_history' %}" class="btn">
+            Back to History
+        </a>
+    </div>
+
+    <div class="info">
+        <strong>Uploaded File:</strong> {{ upload.file_name }}<br>
+        <strong>Upload Date:</strong> {{ upload.uploaded_at|date:"M d, Y - h:i A" }}<br>
+        <strong>Total Records:</strong> {{ upload.total_records }}
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Employee Name</th>
+                    <th>Date</th>
+                    <th>IN</th>
+                    <th>OUT</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in attendance_records %}
+                <tr>
+                    <td>{{ record.emp_id }}</td>
+                    <td>{{ record.name }}</td>
+                    <td>{{ record.attendance_date|date:"M d, Y" }}</td>
+
+                    <td>
+                        {% if record.time_in %}
+                            {{ record.time_in|date:"h:i A" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.time_out %}
+                            {{ record.time_out|date:"h:i A" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.status == "Complete" %}
+                            <span class="complete">{{ record.status }}</span>
+                        {% else %}
+                            <span class="warning">{{ record.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        No attendance records found for this upload.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
